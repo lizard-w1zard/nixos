@@ -2,12 +2,13 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 
 {
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      inputs.mangowm.nixosModules.mango
     ];
 
   # Use the systemd-boot EFI boot loader.
@@ -161,6 +162,7 @@
     package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
   };
 
+  programs.mango.enable = true;
 
   programs.ssh.startAgent = true;
   programs.ssh.extraConfig = ''
