@@ -5,6 +5,15 @@
       url = "github:mangowm/mango";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # other inputs ...
+  };
+  outputs = { self, nixpkgs, mangowm, ...}@inputs: let
+    inherit (nixpkgs) lib;
+  in {
+    nixosConfigurations.nixos = lib.nixosSystem {
+      modules = [
+        ./configuration.nix
+        mangowm.nixosModules.mango
+      ];
+    };
   };
 }

@@ -8,16 +8,43 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
-      inputs.mangowm.nixosModules.mango
+      ./sddm.nix
     ];
 
   # Use the systemd-boot EFI boot loader.
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.efi.canTouchEfiVariables = true;
-  boot.loader.systemd-boot.windows."windows".efiDeviceHandle = "HD0b";
+  boot.loader = {
+    systemd-boot = {
+      enable = true;
+      configurationLimit = 5;
+      consoleMode = "max";
+      editor = false;
+      windows."windows" = {
+        title = "Windows 11 Koshok Edition";
+        efiDeviceHandle = "HD0b";
+        sortKey = "z_windows";
+      };
+    };
+    efi.canTouchEfiVariables = true;
+  };
+
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
 
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
+
+  boot.kernelParams = [
+    "nvidia.NVreg_PreserveVideoMemoryAllocations=1"
+    "nvidia.NVreg_TemporaryFilePath=/var/tmp"
+    "usbcore.autosuspend=-1"
+  ];
+
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", TEST=="power/control", ATTR{power/control}="on"
+  '';
 
   networking.hostName = "nixos"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
@@ -52,8 +79,7 @@
   services.xserver.enable = true;
 
   # Enable the KDE Plasma Desktop Environment.
-  services.displayManager.sddm.enable = true;
-  services.desktopManager.plasma6.enable = true;
+  services.desktopManager.plasma6.enable = false;
 
   # Configure keymap in X11
   services.xserver.xkb = {
@@ -98,6 +124,17 @@
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
 
+  programs.nix-ld = {
+    enable = true;
+    libraries = with pkgs; [
+      glibc
+    ];
+  };
+
+  fonts.packages = with pkgs; [
+    nerd-fonts.jetbrains-mono
+  ];
+
   environment.systemPackages = with pkgs; [
     brave
     spotify
@@ -109,9 +146,24 @@
     ansible
     docker
     deepseek-harness
-    mango
     git
     python3
+    foot
+    rofi
+    waybar
+    swaybg
+    mako
+    pavucontrol
+    grim
+    slurp
+    wl-clipboard
+    hyprlock
+    swayidle
+    catppuccin-sddm
+    bibata-cursors
+    ferdium
+    goose-desktop
+    goose-cli
   ];
 
   programs.appimage = {
@@ -158,11 +210,22 @@
   services.xserver.videoDrivers = [ "nvidia" ];
 
   hardware.nvidia = {
+    modesetting.enable = true;
+    powerManagement.enable = true;
+    powerManagement.finegrained = false;
     open = false;
     package = config.boot.kernelPackages.nvidiaPackages.legacy_580;
   };
 
   programs.mango.enable = true;
+
+  services.displayManager.defaultSession = "mango";
+  environment.sessionVariables = {
+    XCURSOR_THEME = "Bibata-Modern-Classic"; # или "catppuccin-mocha-blue-cursors"
+    XCURSOR_SIZE = "24";
+  };
+
+  security.pam.services.swaylock = {};
 
   programs.ssh.startAgent = true;
   programs.ssh.extraConfig = ''
