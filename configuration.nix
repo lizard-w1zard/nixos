@@ -90,6 +90,16 @@
   # Enable CUPS to print documents.
   services.printing.enable = true;
 
+  hardware.printers.ensurePrinters = [
+    {
+      name = "pantum";
+      description = "Pantum P2207 (print server)";
+      deviceUri = "ipp://192.168.1.150:631/printers/pantum"; # <-- замените на IP сервера и имя очереди
+      model = "everywhere";  # driverless IPP: драйвер Pantum на клиенте не нужен
+    }
+  ];
+  hardware.printers.ensureDefaultPrinter = "pantum";
+
   # Enable sound with pipewire.
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
@@ -164,6 +174,13 @@
     ferdium
     goose-desktop
     goose-cli
+    yazi
+    zathura
+    swayimg
+    mpv
+    poppler-utils
+    ffmpeg
+    _7zz
   ];
 
   programs.appimage = {
@@ -226,6 +243,7 @@
   };
 
   security.pam.services.swaylock = {};
+  security.pam.services.hyprlock = {};
 
   programs.ssh.startAgent = true;
   programs.ssh.extraConfig = ''
