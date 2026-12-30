@@ -33,6 +33,13 @@
     options = "--delete-older-than 14d";
   };
 
+  zramSwap = {
+    enable = true;
+    memoryPercent = 50;
+  };
+
+  nix.settings.cores = 6;
+
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
@@ -119,7 +126,7 @@
   users.users."canis" = {
     isNormalUser = true;
     description = "canis";
-    extraGroups = [ "networkmanager" "wheel" "syncshare" ];
+    extraGroups = [ "networkmanager" "wheel" "syncshare" "docker" ];
     packages = with pkgs; [
       kdePackages.kate
     #  thunderbird
@@ -181,6 +188,7 @@
     poppler-utils
     ffmpeg
     _7zz
+    (bambu-studio.override { withNvidiaGLWorkaround = true; })
   ];
 
   programs.appimage = {
@@ -244,6 +252,8 @@
 
   security.pam.services.swaylock = {};
   security.pam.services.hyprlock = {};
+
+  virtualisation.docker.enable = true;
 
   programs.ssh.startAgent = true;
   programs.ssh.extraConfig = ''
