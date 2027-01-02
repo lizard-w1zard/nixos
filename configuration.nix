@@ -189,6 +189,8 @@
     ffmpeg
     _7zz
     (bambu-studio.override { withNvidiaGLWorkaround = true; })
+    gnumake
+    unzip
   ];
 
   programs.appimage = {
